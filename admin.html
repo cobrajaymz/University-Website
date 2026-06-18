@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FSEI — Admin Panel</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.admin-hero {
+  background: linear-gradient(135deg, #1a3a6b 0%, #111d2e 100%);
+  color: white; padding: 50px 40px; text-align: center;
+}
+.admin-hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+.admin-hero p  { font-size: 15px; opacity: 0.75; }
+
+/* stats */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 32px; }
+.stat-box { background: white; border-radius: 10px; padding: 20px; border: 1px solid #e8ecf0; text-align: center; }
+.stat-box .s-val { font-size: 30px; font-weight: 700; color: #1a3a6b; }
+.stat-box .s-lbl { font-size: 12px; color: #888; margin-top: 4px; }
+
+/* layout */
+.admin-layout { display: grid; grid-template-columns: minmax(260px, 300px) 1fr; gap: 24px; align-items: start; }
+@media(max-width:900px){ .admin-layout { grid-template-columns: 1fr; } }
+
+/* panel */
+.panel { background: white; border-radius: 12px; border: 1px solid #e8ecf0; overflow: hidden; }
+.panel-head { background: #1a3a6b; color: white; padding: 16px 22px; font-size: 15px; font-weight: 600; }
+.panel-body { padding: 22px; }
+
+/* form */
+.fg { margin-bottom: 14px; }
+.fg label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; font-weight: 500; }
+.fg input, .fg select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #e0e0e0; font-size: 13px; color: #222; outline: none; font-family: inherit; }
+.fg input:focus, .fg select:focus { border-color: #1a3a6b; }
+.btn-create { width: 100%; padding: 11px; background: #1a3a6b; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 4px; transition: opacity 0.2s; }
+.btn-create:hover { opacity: .88; }
+.form-success { color: #2d6a4f; font-size: 13px; text-align: center; margin-top: 10px; display: none; }
+.form-error   { color: #c62828; font-size: 13px; text-align: center; margin-top: 10px; display: none; }
+
+/* user table */
+.user-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+.user-table thead { background: #f5f6fa; }
+.user-table thead th { padding: 11px 10px; text-align: left; font-weight: 600; font-size: 12px; color: #555; border-bottom: 2px solid #e8ecf0; overflow: hidden; }
+.user-table thead th:nth-child(1) { width: 35%; }
+.user-table thead th:nth-child(2) { width: 25%; }
+.user-table thead th:nth-child(3) { width: 18%; }
+.user-table thead th:nth-child(4) { width: 22%; }
+.user-table tbody tr { border-bottom: 1px solid #f0f2f5; transition: background 0.15s; }
+.user-table tbody tr:last-child { border-bottom: none; }
+.user-table tbody tr:hover { background: #f8f9fb; }
+.user-table tbody td { padding: 10px 10px; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* actions cell: allow wrapping so buttons stack vertically if needed */
+.user-table tbody td:last-child { white-space: normal; }
+
+/* role badge */
+.role-badge { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.role-Admin      { background: #111d2e; color: white; }
+.role-Department { background: #e6f1fb; color: #1a3a6b; }
+.role-Professor  { background: #e8f5e9; color: #2d6a4f; }
+.role-Student    { background: #fff3e0; color: #e65100; }
+
+/* action buttons */
+.btn-reset  { padding: 4px 8px; background: #fff8e1; color: #f57f17; border: none; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.btn-delete { padding: 4px 8px; background: #fce4ec; color: #c62828; border: none; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; margin-left: 4px; }
+
+/* search */
+.table-toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.table-toolbar input, .table-toolbar select { padding: 8px 12px; border-radius: 8px; border: 1px solid #e0e0e0; font-size: 13px; outline: none; color: #222; }
+.table-toolbar input { width: 200px; }
+.user-count { font-size: 13px; color: #888; }
+
+/* reset modal */
+.modal-bg { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.45); z-index:999; align-items:center; justify-content:center; }
+.modal-bg.open { display: flex; }
+.modal-box { background: white; border-radius: 12px; padding: 32px; width: 90%; max-width: 400px; }
+.modal-box h2 { font-size: 17px; font-weight: 700; color: #1a3a6b; margin-bottom: 18px; }
+.modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+.btn-submit { flex:1; padding:10px; background:#1a3a6b; color:white; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; }
+.btn-cancel { padding:10px 20px; background:#f5f6fa; color:#555; border:1px solid #ddd; border-radius:8px; font-size:14px; cursor:pointer; }
+
+.access-denied { background:#fce4ec; border:1px solid #ef9a9a; border-radius:10px; padding:30px; text-align:center; color:#c62828; font-size:15px; }
+
+@media(max-width:768px){
+  .admin-hero { padding: 36px 20px; }
+  .admin-hero h1 { font-size: 24px; }
+  .table-toolbar { flex-direction: column; align-items: stretch; }
+  .table-toolbar input { width: 100%; }
+  .table-toolbar select { width: 100%; }
+
+  /* Hide Username column — shown as subtitle under name instead */
+  .user-table thead th:nth-child(2),
+  .user-table tbody td:nth-child(2) { display: none; }
+
+  /* Compact action buttons */
+  .btn-reset  { padding: 4px 8px; font-size: 11px; }
+  .btn-delete { padding: 4px 8px; font-size: 11px; margin-left: 4px; }
+
+  /* Username shown as subtitle under full name */
+  .user-mobile-sub {
+    display: block;
+    font-size: 11px;
+    color: #999;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">
+    <div class="nav-brand-text">
+      <h1>Abdelhamid Ibn Badis University — FSEI</h1>
+      <p>Faculty of Exact Sciences and Informatics | Mostaganem, Algeria</p>
+    </div>
+  </a>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="portal.html">Portal</a>
+      <a href="admin.html" class="active">Admin</a>
+    </div>
+    <div class="nav-user" id="navUser" style="display:none;align-items:center;gap:8px;margin-left:12px;padding-left:12px;border-left:1px solid rgba(255,255,255,0.2);">
+      <span id="navUserName" style="color:white;font-size:13px;font-weight:500;"></span>
+      <span id="navUserBadge" style="background:rgba(255,255,255,0.2);color:white;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-left:2px;"></span>
+      <button onclick="navLogout()" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;white-space:nowrap;">Logout</button>
+    </div>
+  </div>
+  <button class="nav-hamburger" id="navHamburger" onclick="toggleNav()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- mobile drawer -->
+<div class="nav-drawer" id="navDrawer">
+  <a href="index.html">Home</a>
+  <a href="portal.html">Portal</a>
+  <a href="admin.html" class="active">Admin</a>
+  <div class="drawer-user" id="drawerUser" style="display:none;">
+    <span class="du-name"  id="drawerName"></span>
+    <span class="du-badge" id="drawerBadge"></span>
+    <button class="du-logout" onclick="navLogout()">Logout</button>
+  </div>
+</div>
+
+<script>
+function toggleNav() {
+  document.getElementById('navDrawer').classList.toggle('open');
+  document.getElementById('navHamburger').classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  var drawer = document.getElementById('navDrawer');
+  var burger = document.getElementById('navHamburger');
+  if (drawer && burger && !drawer.contains(e.target) && !burger.contains(e.target)) {
+    drawer.classList.remove('open');
+    burger.classList.remove('open');
+  }
+});
+</script>
+
+<div class="admin-hero">
+  <h1>⚙️ Admin Panel</h1>
+  <p>Manage all university user accounts</p>
+</div>
+
+<div class="container">
+  <section>
+
+    <div class="access-denied" id="accessDenied" style="display:none;">
+      🔒 This page is restricted to administrators only.
+      <br><br><a href="portal.html" style="color:#c62828;font-weight:600;">Go to Portal</a>
+    </div>
+
+    <div id="mainContent" style="display:none;">
+
+      <!-- stats -->
+      <div class="stats-row" id="statsRow"></div>
+
+      <div class="admin-layout">
+
+        <!-- LEFT: create user -->
+        <div>
+          <div class="panel">
+            <div class="panel-head">👤 Create New User</div>
+            <div class="panel-body">
+              <div class="fg">
+                <label>Full Name *</label>
+                <input type="text" id="newFullName" placeholder="e.g. Ahmed Benali" />
+              </div>
+              <div class="fg">
+                <label>Username *</label>
+                <input type="text" id="newUsername" placeholder="e.g. benali" autocomplete="off" />
+              </div>
+              <div class="fg">
+                <label>Password *</label>
+                <input type="password" id="newPassword" placeholder="Set a password" autocomplete="new-password" />
+              </div>
+              <div class="fg">
+                <label>Role *</label>
+                <select id="newRole">
+                  <option value="">Select role…</option>
+                  <option value="Student">Student</option>
+                  <option value="Professor">Professor</option>
+                  <option value="Department">Department</option>
+                  <option value="Admin">Admin</option>
+                </select>
+              </div>
+              <button class="btn-create" onclick="createUser()">Create User</button>
+              <p class="form-success" id="createSuccess">✅ User created successfully!</p>
+              <p class="form-error"   id="createError"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: user list -->
+        <div>
+          <div class="panel">
+            <div class="panel-head">👥 All Users</div>
+            <div class="panel-body">
+              <div class="table-toolbar">
+                <input type="text" id="searchInput" placeholder="🔍 Search name or username…" oninput="filterUsers()" />
+                <select id="roleFilter" onchange="filterUsers()">
+                  <option value="">All roles</option>
+                  <option value="Student">Students</option>
+                  <option value="Professor">Professors</option>
+                  <option value="Department">Department</option>
+                  <option value="Admin">Admin</option>
+                </select>
+                <span class="user-count" id="userCount"></span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="user-table" id="userTable">
+                  <thead>
+                    <tr>
+                      <th>Full Name</th>
+                      <th>Username</th>
+                      <th>Role</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="userTbody">
+                    <tr><td colspan="4" style="text-align:center;color:#aaa;padding:30px;">Loading…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+</div>
+
+<!-- reset password modal -->
+<div class="modal-bg" id="resetModal">
+  <div class="modal-box">
+    <h2>🔑 Reset Password</h2>
+    <p style="font-size:13px;color:#666;margin-bottom:16px;">Set a new password for <strong id="resetUsername"></strong></p>
+    <input type="hidden" id="resetUserId" />
+    <div class="fg">
+      <label>New Password *</label>
+      <input type="password" id="resetPassword" placeholder="Enter new password" />
+    </div>
+    <p class="form-success" id="resetSuccess" style="display:none;">✅ Password updated!</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeResetModal()">Cancel</button>
+      <button class="btn-submit" onclick="doResetPassword()">Save Password</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <h3>Abdelhamid Ibn Badis University — Mostaganem</h3>
+  <p>Faculty of Exact Sciences and Informatics (FSEI)<br>Mostaganem 27000, Algeria</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="portal.html">Portal</a>
+    <a href="admin.html">Admin</a>
+  </div>
+  <div class="footer-bottom">© 2026 University of Mostaganem — Private Cloud Infrastructure — FSEI Project</div>
+</footer>
+
+<script>
+let currentUser = null;
+let allUsers    = [];
+
+/* ── BOOT ─────────────────────────────────────────── */
+window.addEventListener('load', async function () {
+  const saved = localStorage.getItem('fseiUser');
+  if (!saved) { document.getElementById('accessDenied').style.display = 'block'; return; }
+
+  currentUser = JSON.parse(saved);
+  if (currentUser.role !== 'Admin') {
+    document.getElementById('accessDenied').style.display = 'block';
+    return;
+  }
+
+  document.getElementById('navUser').style.display    = 'flex';
+  document.getElementById('navUserName').textContent  = currentUser.fullName;
+  document.getElementById('navUserBadge').textContent = currentUser.role;
+  // populate mobile drawer user
+  var du = document.getElementById('drawerUser');
+  if (du) { du.style.display = 'flex'; document.getElementById('drawerName').textContent = currentUser.fullName; document.getElementById('drawerBadge').textContent = currentUser.role; }
+  document.getElementById('mainContent').style.display = 'block';
+
+  await loadStats();
+  await loadUsers();
+});
+
+function navLogout() { localStorage.removeItem('fseiUser'); window.location.href = 'portal.html'; }
+
+/* ── STATS ────────────────────────────────────────── */
+async function loadStats() {
+  try {
+    const res  = await fetch('admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'stats'}) });
+    const data = await res.json();
+    const s    = data.stats || {};
+    document.getElementById('statsRow').innerHTML = `
+      <div class="stat-box"><div class="s-val">${(s.Student||0)+(s.Professor||0)+(s.Department||0)+(s.Admin||0)}</div><div class="s-lbl">Total Users</div></div>
+      <div class="stat-box"><div class="s-val">${s.Student||0}</div><div class="s-lbl">Students</div></div>
+      <div class="stat-box"><div class="s-val">${s.Professor||0}</div><div class="s-lbl">Professors</div></div>
+      <div class="stat-box"><div class="s-val">${s.Department||0}</div><div class="s-lbl">Department</div></div>`;
+  } catch(e) { console.error(e); }
+}
+
+/* ── LOAD USERS ───────────────────────────────────── */
+async function loadUsers() {
+  try {
+    const res  = await fetch('admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'list'}) });
+    const data = await res.json();
+    allUsers   = data.users || [];
+    renderUsers(allUsers);
+  } catch(e) {
+    document.getElementById('userTbody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:#c62828;">Error loading users.</td></tr>';
+  }
+}
+
+/* ── RENDER ───────────────────────────────────────── */
+function renderUsers(users) {
+  const tbody = document.getElementById('userTbody');
+  document.getElementById('userCount').textContent = users.length + ' user(s)';
+
+  if (!users.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#aaa;padding:30px;">No users found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td style="font-weight:600;color:#222;">${escHtml(u.full_name)}<span class="user-mobile-sub">@${escHtml(u.username)}</span></td>
+      <td style="color:#888;">@${escHtml(u.username)}</td>
+      <td><span class="role-badge role-${escHtml(u.role)}">${escHtml(u.role)}</span></td>
+      <td style="white-space:nowrap;">
+        <button class="btn-reset"  onclick="openResetModal(${u.id}, '${escHtml(u.username)}')">🔑 Reset</button>
+        ${u.username !== currentUser.username
+          ? `<button class="btn-delete" onclick="deleteUser(${u.id}, '${escHtml(u.full_name)}')">🗑️ Delete</button>`
+          : `<span style="font-size:11px;color:#aaa;margin-left:8px;">(you)</span>`}
+      </td>
+    </tr>`).join('');
+}
+
+/* ── FILTER ───────────────────────────────────────── */
+function filterUsers() {
+  const q    = document.getElementById('searchInput').value.toLowerCase();
+  const role = document.getElementById('roleFilter').value;
+  const f    = allUsers.filter(u =>
+    (!q    || u.full_name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q)) &&
+    (!role || u.role === role));
+  renderUsers(f);
+}
+
+/* ── CREATE USER ──────────────────────────────────── */
+async function createUser() {
+  const full_name = document.getElementById('newFullName').value.trim();
+  const username  = document.getElementById('newUsername').value.trim();
+  const password  = document.getElementById('newPassword').value.trim();
+  const role      = document.getElementById('newRole').value;
+
+  const errEl = document.getElementById('createError');
+  const sucEl = document.getElementById('createSuccess');
+  errEl.style.display = 'none';
+  sucEl.style.display = 'none';
+
+  if (!full_name || !username || !password || !role) {
+    errEl.textContent = '⚠️ Please fill in all fields.';
+    errEl.style.display = 'block'; return;
+  }
+
+  try {
+    const res  = await fetch('admin.php', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'create', full_name, username, password, role}) });
+    const data = await res.json();
+    if (data.success) {
+      sucEl.style.display = 'block';
+      document.getElementById('newFullName').value = '';
+      document.getElementById('newUsername').value  = '';
+      document.getElementById('newPassword').value  = '';
+      document.getElementById('newRole').value      = '';
+      setTimeout(() => { sucEl.style.display = 'none'; }, 2500);
+      await loadStats();
+      await loadUsers();
+    } else {
+      errEl.textContent = '⚠️ ' + (data.error || 'Could not create user.');
+      errEl.style.display = 'block';
+    }
+  } catch(e) { errEl.textContent = '⚠️ Server error.'; errEl.style.display = 'block'; }
+}
+
+/* ── RESET PASSWORD ───────────────────────────────── */
+function openResetModal(id, username) {
+  document.getElementById('resetUserId').value        = id;
+  document.getElementById('resetUsername').textContent = username;
+  document.getElementById('resetPassword').value      = '';
+  document.getElementById('resetSuccess').style.display = 'none';
+  document.getElementById('resetModal').classList.add('open');
+}
+
+function closeResetModal() { document.getElementById('resetModal').classList.remove('open'); }
+
+async function doResetPassword() {
+  const id       = parseInt(document.getElementById('resetUserId').value);
+  const password = document.getElementById('resetPassword').value.trim();
+  if (!password) { alert('Please enter a new password.'); return; }
+
+  try {
+    const res  = await fetch('admin.php', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'reset_password', id, password}) });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById('resetSuccess').style.display = 'block';
+      setTimeout(() => closeResetModal(), 1400);
+    } else { alert('Error: ' + (data.error || 'Could not reset password.')); }
+  } catch(e) { alert('Server error.'); }
+}
+
+/* ── DELETE ───────────────────────────────────────── */
+async function deleteUser(id, name) {
+  if (!confirm(`Delete user "${name}"? This cannot be undone.`)) return;
+  try {
+    const res  = await fetch('admin.php', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'delete', id, username: currentUser.username}) });
+    const data = await res.json();
+    if (data.success) { await loadStats(); await loadUsers(); }
+    else alert('Error: ' + (data.error || 'Could not delete user.'));
+  } catch(e) { alert('Server error.'); }
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('resetModal').addEventListener('click', function(e) {
+  if (e.target === this) closeResetModal();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FSEI — Home</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.hero { background: linear-gradient(135deg, #1a3a6b 0%, #2d6a4f 100%); color: white; padding: 90px 40px; text-align: center; }
+.hero h1 { font-size: 38px; font-weight: 700; margin-bottom: 14px; line-height: 1.2; }
+.hero p { font-size: 16px; opacity: 0.82; margin-bottom: 34px; }
+.hero-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.btn-white { background: white; color: #1a3a6b; padding: 11px 26px; border-radius: 8px; font-weight: 600; font-size: 14px; text-decoration: none; transition: transform 0.2s; }
+.btn-white:hover { transform: translateY(-2px); }
+.btn-outline { background: transparent; color: white; padding: 11px 26px; border-radius: 8px; font-weight: 600; font-size: 14px; text-decoration: none; border: 2px solid rgba(255,255,255,0.55); transition: background 0.2s; }
+.btn-outline:hover { background: rgba(255,255,255,0.1); }
+.stats-bar { background: white; display: flex; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+.stat-item { padding: 22px 44px; text-align: center; border-right: 1px solid #eee; }
+.stat-item:last-child { border-right: none; }
+.stat-item h3 { font-size: 26px; font-weight: 700; color: #1a3a6b; }
+.stat-item p { font-size: 12px; color: #777; margin-top: 4px; }
+.services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.service-card { background: white; border-radius: 10px; padding: 24px 18px; text-align: center; border: 1px solid #e8ecf0; transition: transform 0.2s, box-shadow 0.2s; }
+.service-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.09); }
+.service-icon { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 24px; }
+.icon-blue { background: #e6f1fb; } .icon-green { background: #e8f5e9; } .icon-purple { background: #f3e5f5; } .icon-orange { background: #fff3e0; }
+.service-card h3 { font-size: 14px; font-weight: 600; color: #222; margin-bottom: 5px; }
+.service-card p { font-size: 12px; color: #888; line-height: 1.5; }
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="index.html">
+    <div class="nav-brand-text">
+      <h1>Abdelhamid Ibn Badis University — FSEI</h1>
+      <p>Faculty of Exact Sciences and Informatics | Mostaganem, Algeria</p>
+    </div>
+  </a>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="faculty.html">Faculty</a>
+      <a href="students.html">Students</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="research.html">Research</a>
+      <a href="contact.html">Contact</a>
+      <a href="portal.html">Portal</a>
+    </div>
+    <div class="nav-user" id="navUser" style="display:none;align-items:center;gap:8px;margin-left:12px;padding-left:12px;border-left:1px solid rgba(255,255,255,0.2);">
+      <span id="navUserName" style="color:white;font-size:13px;font-weight:500;"></span>
+      <span id="navUserBadge" style="background:rgba(255,255,255,0.2);color:white;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-left:2px;"></span>
+      <button onclick="navLogout()" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;white-space:nowrap;">Logout</button>
+    </div>
+  </div>
+</nav>
+<script>
+(function() {
+  var saved = localStorage.getItem("fseiUser");
+  if (saved) {
+    var user = JSON.parse(saved);
+    var el = document.getElementById("navUser");
+    if (el) {
+      el.style.display = "flex";
+      document.getElementById("navUserName").textContent = user.fullName;
+      document.getElementById("navUserBadge").textContent = user.role;
+    }
+  }
+})();
+function navLogout() { localStorage.removeItem("fseiUser"); window.location.href = "portal.html"; }
+</script>
+
+<div class="hero">
+  <div style="max-width:800px;margin:0 auto;">
+    <h1>Welcome to FSEI</h1>
+    <p>Faculty of Exact Sciences and Informatics<br>Abdelhamid Ibn Badis University — Mostaganem, Algeria</p>
+    <div class="hero-buttons">
+      <a href="portal.html" class="btn-white">Access Portal</a>
+      <a href="faculty.html" class="btn-outline">Explore Faculty</a>
+    </div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item"><h3>12,000+</h3><p>Students</p></div>
+  <div class="stat-item"><h3>500+</h3><p>Faculty Members</p></div>
+  <div class="stat-item"><h3>30+</h3><p>Departments</p></div>
+  <div class="stat-item"><h3>45+</h3><p>Years of Excellence</p></div>
+</div>
+
+<div class="container">
+  <section>
+    <h2 class="section-title">Latest Announcements</h2>
+    <p class="section-subtitle">Stay informed with the latest university news</p>
+    <div class="cards-grid">
+      <div class="card"><span class="card-tag tag-blue">Academic</span><h3>2025/2026 Semester Registration</h3><p>Registration for the upcoming semester is now open. Complete your enrollment before the deadline through the student portal.</p></div>
+      <div class="card"><span class="card-tag tag-green">Research</span><h3>FSEI International Conference 2026</h3><p>The faculty will host its annual conference on Computer Science and Exact Sciences. Paper submissions are open until June 1st.</p></div>
+      <div class="card"><span class="card-tag tag-orange">Exams</span><h3>Final Exam Schedule Published</h3><p>The official exam timetable for Semester 2 has been published. Log in to the student portal to view your schedule.</p></div>
+    </div>
+  </section>
+  <section style="background:#f0f4f8;margin:0 -40px;padding:50px 40px;">
+    <h2 class="section-title">Our Services</h2>
+    <p class="section-subtitle">Digital services available to all university members</p>
+    <div class="services-grid">
+      <div class="service-card"><div class="service-icon icon-blue">📚</div><h3>Course Materials</h3><p>Access lecture notes and slides</p></div>
+      <div class="service-card"><div class="service-icon icon-green">🗓️</div><h3>Timetables</h3><p>View your weekly schedule</p></div>
+      <div class="service-card"><div class="service-icon icon-purple">📊</div><h3>Grades Portal</h3><p>Consult your academic results</p></div>
+      <div class="service-card"><div class="service-icon icon-orange">🖥️</div><h3>Cloud Storage</h3><p>Secure file storage</p></div>
+      <div class="service-card"><div class="service-icon icon-blue">📧</div><h3>Messaging</h3><p>Communicate with staff</p></div>
+      <div class="service-card"><div class="service-icon icon-green">🔒</div><h3>Secure Access</h3><p>Role-based access control</p></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <h3>Abdelhamid Ibn Badis University — Mostaganem</h3>
+  <p>Faculty of Exact Sciences and Informatics (FSEI)<br>Mostaganem 27000, Algeria</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a><a href="faculty.html">Faculty</a>
+    <a href="students.html">Students</a><a href="research.html">Research</a>
+    <a href="contact.html">Contact</a><a href="portal.html">Portal</a>
+  </div>
+  <div class="footer-bottom">© 2026 University of Mostaganem — Private Cloud Infrastructure — FSEI Project</div>
+</footer>
+</body>
+</html>

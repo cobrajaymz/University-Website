@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FSEI — Portal</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.portal-wrap {
+  min-height: calc(100vh - 68px);
+  background: linear-gradient(135deg, #1a3a6b 0%, #2d6a4f 100%);
+  display: flex; align-items: center; justify-content: center; padding: 40px;
+}
+.login-box {
+  background: rgba(255,255,255,0.08); border-radius: 16px;
+  padding: 44px; width: 100%; max-width: 420px;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.login-box h2 { color: white; font-size: 22px; text-align: center; margin-bottom: 6px; }
+.login-box .subtitle { color: rgba(255,255,255,0.65); font-size: 13px; text-align: center; margin-bottom: 30px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; color: rgba(255,255,255,0.8); margin-bottom: 6px; }
+.form-group input, .form-group select {
+  width: 100%; padding: 11px 14px; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.12);
+  color: white; font-size: 14px; outline: none; transition: border 0.2s;
+}
+.form-group input:focus { border-color: rgba(255,255,255,0.5); }
+.form-group input::placeholder { color: rgba(255,255,255,0.35); }
+.form-group select option { color: #222; background: white; }
+.btn-login {
+  width: 100%; padding: 12px; background: white; color: #1a3a6b;
+  border: none; border-radius: 8px; font-size: 15px; font-weight: 700;
+  cursor: pointer; margin-top: 8px; transition: opacity 0.2s;
+}
+.btn-login:hover { opacity: 0.9; }
+.btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+.error-msg { color: #ff6b6b; font-size: 13px; text-align: center; margin-top: 10px; display: none; }
+.dashboard-wrap { display: none; padding: 40px 0; }
+.dash-header {
+  background: white; border-radius: 10px; padding: 26px 30px;
+  display: flex; align-items: center; justify-content: space-between;
+  border: 1px solid #e8ecf0; margin-bottom: 24px;
+}
+.dash-header h2 { font-size: 20px; font-weight: 700; color: #1a3a6b; }
+.dash-header p { font-size: 13px; color: #888; margin-top: 4px; }
+.role-badge { padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+.badge-prof { background: #e6f1fb; color: #1a3a6b; }
+.badge-student { background: #e8f5e9; color: #2d6a4f; }
+.badge-dept { background: #fff3e0; color: #e65100; }
+.dash-tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+.dash-tab {
+  padding: 9px 20px; border-radius: 8px; font-size: 14px; font-weight: 500;
+  cursor: pointer; border: 1px solid #e8ecf0; background: white; color: #666;
+  transition: all 0.2s;
+}
+.dash-tab.active { background: #1a3a6b; color: white; border-color: #1a3a6b; }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.dash-card {
+  background: white; border-radius: 10px; padding: 22px;
+  border: 1px solid #e8ecf0; transition: transform 0.2s, box-shadow 0.2s;
+}
+.dash-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.09); }
+.dash-card .d-icon { font-size: 30px; margin-bottom: 12px; }
+.dash-card h3 { font-size: 15px; font-weight: 600; color: #222; margin-bottom: 5px; }
+.dash-card p { font-size: 12px; color: #888; line-height: 1.5; }
+.access-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; margin-top: 10px; }
+.access-rw { background: #e8f5e9; color: #2d6a4f; }
+.access-ro { background: #fff3e0; color: #e65100; }
+.access-full { background: #e6f1fb; color: #1a3a6b; }
+.btn-logout { background: #f5f6fa; color: #555; border: 1px solid #ddd; padding: 8px 18px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+.btn-logout:hover { background: #e8ecf0; }
+.msg-wrap { display: none; }
+.btn-send { width: 100%; padding: 10px; background: #1a3a6b; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.send-success { color: #2d6a4f; font-size: 13px; text-align: center; margin-top: 8px; display: none; }
+
+/* ── MESSAGES SPLIT PANEL ─────────────────────────── */
+.msg-split-panel {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #e8ecf0;
+  overflow: hidden;
+  min-height: 500px;
+}
+.msg-inbox-col {
+  border-right: 1px solid #e8ecf0;
+}
+.msg-panel-head {
+  background: #1a3a6b; color: white;
+  padding: 16px 20px; font-size: 15px; font-weight: 600;
+}
+.msg-list-scroll { overflow-y: auto; max-height: 480px; }
+.msg-detail-col {
+  padding: 28px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+
+/* Back button — hidden on desktop */
+.btn-back-inbox { display: none; }
+
+/* ── MOBILE MESSAGES ──────────────────────────────── */
+@media (max-width: 900px) {
+  .msg-split-panel {
+    grid-template-columns: 1fr;
+    min-height: unset;
+  }
+  /* By default on mobile: show inbox, hide detail */
+  .msg-inbox-col  { display: block; }
+  .msg-detail-col { display: none; padding: 16px; align-items: flex-start; justify-content: flex-start; }
+
+  /* When a message is selected: hide inbox, show detail */
+  .msg-split-panel.detail-open .msg-inbox-col  { display: none; }
+  .msg-split-panel.detail-open .msg-detail-col { display: flex; }
+
+  /* Back button visible on mobile */
+  .btn-back-inbox {
+    display: flex; align-items: center; gap: 6px;
+    background: none; border: none; color: #1a3a6b;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    padding: 0 0 14px 0; align-self: flex-start;
+  }
+  .btn-back-inbox::before { content: '←'; font-size: 16px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">
+    <div class="nav-brand-text">
+      <h1>Abdelhamid Ibn Badis University — FSEI</h1>
+      <p>Faculty of Exact Sciences and Informatics | Mostaganem, Algeria</p>
+    </div>
+  </a>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="faculty.html">Faculty</a>
+      <a href="students.html">Students</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="grades.html">Grades</a>
+      <a href="timetable.html">Timetable</a>
+      <a href="research.html">Research</a>
+      <a href="contact.html">Contact</a>
+      <a href="portal.html" class="active">Portal</a>
+    </div>
+    <div class="nav-user" id="navUser" style="display:none;align-items:center;gap:8px;margin-left:12px;padding-left:12px;border-left:1px solid rgba(255,255,255,0.2);">
+      <span id="navUserName" style="color:white;font-size:13px;font-weight:500;"></span>
+      <span id="navUserBadge" style="background:rgba(255,255,255,0.2);color:white;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-left:2px;"></span>
+      <button onclick="navLogout()" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;">Logout</button>
+    </div>
+  </div>
+
+  <!-- hamburger (mobile only) -->
+  <button class="nav-hamburger" id="navHamburger" onclick="toggleNav()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- mobile drawer -->
+<div class="nav-drawer" id="navDrawer">
+  <a href="index.html">Home</a>
+  <a href="faculty.html">Faculty</a>
+  <a href="students.html">Students</a>
+  <a href="lessons.html">Lessons</a>
+  <a href="grades.html">Grades</a>
+  <a href="timetable.html">Timetable</a>
+  <a href="research.html">Research</a>
+  <a href="contact.html">Contact</a>
+  <a href="portal.html">Portal</a>
+  <div class="drawer-user" id="drawerUser">
+    <span class="du-name"  id="drawerName"></span>
+    <span class="du-badge" id="drawerBadge"></span>
+    <button class="du-logout" onclick="navLogout()">Logout</button>
+  </div>
+</div>
+
+<script>
+function toggleNav() {
+  document.getElementById('navDrawer').classList.toggle('open');
+  document.getElementById('navHamburger').classList.toggle('open');
+}
+// close drawer on outside click
+document.addEventListener('click', function(e) {
+  var drawer = document.getElementById('navDrawer');
+  var burger = document.getElementById('navHamburger');
+  if (drawer && burger && !drawer.contains(e.target) && !burger.contains(e.target)) {
+    drawer.classList.remove('open');
+    burger.classList.remove('open');
+  }
+});
+</script>
+
+<div class="portal-wrap" id="loginWrap">
+  <div class="login-box">
+    <h2>🔐 University Portal</h2>
+    <p class="subtitle">Sign in with your university credentials</p>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="Enter your username" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter your password" />
+    </div>
+    <div class="form-group">
+      <label>Role</label>
+      <select id="role">
+        <option value="">Select your role</option>
+        <option value="Student">Student</option>
+        <option value="Professor">Professor</option>
+        <option value="Department">Department</option>
+        <option value="Admin">Admin</option>
+      </select>
+    </div>
+    <button class="btn-login" id="loginBtn" onclick="doLogin()">Sign In</button>
+    <p class="error-msg" id="errorMsg">❌ Invalid credentials. Please try again.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="dashboard-wrap" id="dashWrap">
+    <div class="dash-header">
+      <div>
+        <h2 id="dashTitle">Welcome!</h2>
+        <p id="dashSub">Your personalized portal</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="role-badge" id="roleBadge"></span>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div class="dash-tabs">
+      <button class="dash-tab active" onclick="switchTab('services')">🖥️ Services</button>
+      <button class="dash-tab" onclick="switchTab('messages')">✉️ Messages <span id="msgCount"></span></button>
+    </div>
+    <div id="tabServices">
+      <div class="dash-grid" id="dashGrid"></div>
+    </div>
+    <div id="tabMessages" class="msg-wrap">
+      <div class="msg-split-panel" id="msgSplitPanel">
+        <div class="msg-inbox-col">
+          <div class="msg-panel-head">📥 Inbox</div>
+          <div id="msgList" class="msg-list-scroll"></div>
+        </div>
+        <div class="msg-detail-col" id="msgView">
+          <button class="btn-back-inbox" onclick="closeMsgDetail()">Inbox</button>
+          <div class="msg-detail-placeholder" style="text-align:center;color:#aaa;padding:40px 20px;">
+            <div style="font-size:40px;margin-bottom:12px;">✉️</div>
+            <p style="font-size:14px;">Select a message to read it</p>
+          </div>
+        </div>
+      </div>
+      <div style="background:white;border-radius:10px;border:1px solid #e8ecf0;margin-top:20px;overflow:hidden;">
+        <div style="background:#1a3a6b;color:white;padding:16px 20px;font-size:15px;font-weight:600;">✏️ Compose Message</div>
+        <div style="padding:20px;">
+          <div id="broadcastToggleWrap" style="display:none;align-items:center;gap:8px;margin-bottom:12px;">
+            <input type="checkbox" id="broadcastCheck" onchange="toggleBroadcast()" />
+            <label for="broadcastCheck" style="font-size:13px;color:#555;">📢 Send as broadcast to all users</label>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+            <div>
+              <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;font-weight:500;">To</label>
+              <select id="msgTo" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid #e0e0e0;font-size:13px;color:#222;outline:none;"><option value="">Select recipient...</option></select>
+            </div>
+            <div>
+              <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;font-weight:500;">Subject</label>
+              <input type="text" id="msgSubject" placeholder="Message subject" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid #e0e0e0;font-size:13px;color:#222;outline:none;" />
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;font-weight:500;">Message</label>
+            <textarea id="msgBody" placeholder="Write your message here..." style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid #e0e0e0;font-size:13px;color:#222;outline:none;height:90px;resize:vertical;font-family:inherit;"></textarea>
+          </div>
+          <button class="btn-send" onclick="sendMessage()">Send Message</button>
+          <p class="send-success" id="sendSuccess">✅ Message sent successfully!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <h3>Abdelhamid Ibn Badis University — Mostaganem</h3>
+  <p>Faculty of Exact Sciences and Informatics (FSEI)<br>Mostaganem 27000, Algeria</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a><a href="faculty.html">Faculty</a>
+    <a href="students.html">Students</a><a href="lessons.html">Lessons</a>
+    <a href="grades.html">Grades</a>
+      <a href="timetable.html">Timetable</a>
+      <a href="grades.html">Grades</a><a href="timetable.html">Timetable</a><a href="research.html">Research</a><a href="contact.html">Contact</a>
+  </div>
+  <div class="footer-bottom">© 2026 University of Mostaganem — Private Cloud Infrastructure — FSEI Project</div>
+</footer>
+
+<script>
+const dashboards = {
+  Student: [
+    { icon: '📚', title: 'Course Materials', desc: 'Download lecture notes and slides', access: 'Read Only', cls: 'access-ro', link: 'lessons.html' },
+    { icon: '🗓️', title: 'Timetable', desc: 'View your class and exam schedule', access: 'Read Only', cls: 'access-ro', link: 'timetable.html' },
+    { icon: '📊', title: 'My Grades', desc: 'Consult your semester results', access: 'Read Only', cls: 'access-ro', link: 'grades.html' },
+    { icon: '🖥️', title: 'Cloud Storage', desc: 'Access your personal file storage', access: 'Read Only', cls: 'access-ro' },
+  ],
+  Professor: [
+    { icon: '📚', title: 'Course Materials', desc: 'Upload and manage your course documents', access: 'Read / Write', cls: 'access-rw', link: 'lessons.html' },
+    { icon: '📝', title: 'Student Grades', desc: 'Enter and update student results', access: 'Read / Write', cls: 'access-rw', link: 'grades.html' },
+    { icon: '🗓️', title: 'Timetable', desc: 'View your teaching schedule', access: 'Read Only', cls: 'access-ro', link: 'timetable.html' },
+    { icon: '📊', title: 'Database Access', desc: 'Access the university database', access: 'Limited', cls: 'access-ro' },
+  ],
+  Department: [
+    { icon: '👥', title: 'User Management', desc: 'Manage student and professor accounts', access: 'Full Access', cls: 'access-full', link: 'courses.html' },
+    { icon: '🗓️', title: 'Schedule Management', desc: 'Create and publish all timetables', access: 'Full Access', cls: 'access-full', link: 'timetable.html' },
+    { icon: '📊', title: 'Database Admin', desc: 'Full database read and write access', access: 'Full Access', cls: 'access-full' },
+    { icon: '🔒', title: 'Security & RBAC', desc: 'Manage roles and access policies', access: 'Full Access', cls: 'access-full' },
+    { icon: '💾', title: 'Backup Management', desc: 'Monitor automated backup operations', access: 'Full Access', cls: 'access-full' },
+    { icon: '📋', title: 'Audit Logs', desc: 'View UFW audit reports and security logs', access: 'Full Access', cls: 'access-full' },
+  ],
+  Admin: [
+    { icon: '⚙️', title: 'User Management', desc: 'Create, edit and delete all user accounts', access: 'Full Access', cls: 'access-full', link: 'admin.html' },
+    { icon: '🗂️', title: 'Course Management', desc: 'Create courses and assign professors', access: 'Full Access', cls: 'access-full', link: 'courses.html' },
+    { icon: '🗓️', title: 'Timetables', desc: 'Upload and manage class schedules', access: 'Full Access', cls: 'access-full', link: 'timetable.html' },
+    { icon: '📊', title: 'Grades Overview', desc: 'View all academic results', access: 'Full Access', cls: 'access-full', link: 'grades.html' },
+    { icon: '📚', title: 'Course Materials', desc: 'View all uploaded lessons', access: 'Full Access', cls: 'access-full', link: 'lessons.html' },
+    { icon: '🔬', title: 'Research', desc: 'Manage publications and research', access: 'Full Access', cls: 'access-full', link: 'research.html' },
+  ]
+};
+
+const badgeClass = { Student: 'badge-student', Professor: 'badge-prof', Department: 'badge-dept', Admin: 'badge-dept' };
+let currentUser = null;
+
+window.addEventListener('load', function() {
+  const saved = localStorage.getItem('fseiUser');
+  if (saved) {
+    currentUser = JSON.parse(saved);
+    if (!currentUser.username) { localStorage.removeItem('fseiUser'); return; }
+    showDashboard();
+  }
+});
+
+function navLogout() { localStorage.removeItem('fseiUser'); window.location.href = 'portal.html'; }
+
+async function doLogin() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const role     = document.getElementById('role').value;
+  const err      = document.getElementById('errorMsg');
+  const btn      = document.getElementById('loginBtn');
+  if (!username || !password || !role) { err.textContent = '⚠️ Please fill in all fields.'; err.style.display = 'block'; return; }
+  btn.disabled = true; btn.textContent = 'Signing in...'; err.style.display = 'none';
+  try {
+    const response = await fetch('login.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, role }) });
+    const data = await response.json();
+    if (data.success) {
+      currentUser = { username, role: data.role, fullName: data.full_name };
+      localStorage.setItem('fseiUser', JSON.stringify(currentUser));
+      showDashboard();
+    } else { err.textContent = '❌ Invalid credentials. Please try again.'; err.style.display = 'block'; }
+  } catch (e) { err.textContent = '❌ Server error. Please try again.'; err.style.display = 'block'; }
+  btn.disabled = false; btn.textContent = 'Sign In';
+}
+
+function showDashboard() {
+  document.getElementById('loginWrap').style.display = 'none';
+  document.getElementById('dashWrap').style.display  = 'block';
+  document.getElementById('dashTitle').textContent = 'Welcome, ' + currentUser.fullName + '!';
+  document.getElementById('dashSub').textContent   = currentUser.role + ' — ' + new Date().toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const badge = document.getElementById('roleBadge');
+  badge.textContent = currentUser.role;
+  badge.className   = 'role-badge ' + badgeClass[currentUser.role];
+  document.getElementById('navUser').style.display = 'flex';
+  document.getElementById('navUserName').textContent  = currentUser.fullName;
+  document.getElementById('navUserBadge').textContent = currentUser.role;
+  const grid = document.getElementById('dashGrid');
+  grid.innerHTML = '';
+  dashboards[currentUser.role].forEach(item => {
+    grid.innerHTML += `<div class="dash-card" ${item.link ? `onclick="window.location='${item.link}'" style="cursor:pointer;"` : ''}>
+      <div class="d-icon">${item.icon}</div><h3>${item.title}</h3><p>${item.desc}</p>
+      <span class="access-badge ${item.cls}">${item.access}</span></div>`;
+  });
+  document.getElementById('broadcastToggleWrap').style.display = currentUser.role === 'Department' ? 'flex' : 'none';
+  loadInbox(); loadUsers(); window.scrollTo(0, 0);
+}
+
+function switchTab(tab) {
+  if (tab === 'messages') loadInbox();
+  document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
+  if (tab === 'services') {
+    document.querySelectorAll('.dash-tab')[0].classList.add('active');
+    document.getElementById('tabServices').style.display = 'block';
+    document.getElementById('tabMessages').style.display = 'none';
+  } else {
+    document.querySelectorAll('.dash-tab')[1].classList.add('active');
+    document.getElementById('tabServices').style.display = 'none';
+    document.getElementById('tabMessages').style.display = 'block';
+  }
+}
+
+async function loadInbox() {
+  try {
+    const res  = await fetch('messages.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'inbox', username: currentUser.username }) });
+    const data = await res.json();
+    const list = document.getElementById('msgList');
+    if (!data.messages || data.messages.length === 0) { list.innerHTML = '<div style="padding:40px 20px;text-align:center;color:#aaa;font-size:13px;">No messages yet.</div>'; return; }
+    document.getElementById('msgCount').textContent = '(' + data.messages.length + ')';
+    list.innerHTML = data.messages.map(m => `
+      <div style="position:relative;border-bottom:1px solid #f0f0f0;${m.is_broadcast==1?'border-left:3px solid #e65100;':''}">
+        <div onclick='openMessage(${JSON.stringify(m).replace(/'/g,"&#39;")})' style="padding:14px 40px 14px 16px;cursor:pointer;transition:background 0.15s;" onmouseover="this.style.background='#f8f9fb'" onmouseout="this.style.background='white'">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:13px;font-weight:600;color:#222;">From: ${m.sender}</span>
+            ${m.is_broadcast==1 ? '<span style="font-size:10px;color:#e65100;font-weight:600;">📢</span>' : ''}
+          </div>
+          <div style="font-size:13px;font-weight:500;color:#1a3a6b;margin-bottom:3px;">${m.subject}</div>
+          <div style="font-size:12px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.body}</div>
+          <div style="font-size:11px;color:#bbb;margin-top:4px;">${m.created_at}</div>
+        </div>
+        <button onclick="event.stopPropagation();deleteMessage(${m.id})" title="Delete" style="position:absolute;top:50%;right:10px;transform:translateY(-50%);background:#fce4ec;color:#c62828;border:none;border-radius:6px;width:28px;height:28px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;">🗑️</button>
+      </div>`).join('');
+  } catch(e) { document.getElementById('msgList').innerHTML = '<div style="padding:20px;text-align:center;color:#aaa;">Error loading messages.</div>'; }
+}
+
+async function loadUsers() {
+  try {
+    const res  = await fetch('messages.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'users' }) });
+    const data = await res.json();
+    const select = document.getElementById('msgTo');
+    select.innerHTML = '<option value="">Select recipient...</option>';
+    data.users.forEach(u => {
+      if (u.username !== currentUser.username) {
+        const opt = document.createElement('option');
+        opt.value = u.username; opt.textContent = u.full_name + ' (' + u.role + ')';
+        select.appendChild(opt);
+      }
+    });
+  } catch(e) {}
+}
+
+function toggleBroadcast() {
+  const checked = document.getElementById('broadcastCheck').checked;
+  const select  = document.getElementById('msgTo');
+  if (checked) { select.value = 'all'; select.disabled = true; }
+  else          { select.value = '';    select.disabled = false; }
+}
+
+async function sendMessage() {
+  const receiver     = document.getElementById('msgTo').value;
+  const subject      = document.getElementById('msgSubject').value.trim();
+  const body         = document.getElementById('msgBody').value.trim();
+  const is_broadcast = document.getElementById('broadcastCheck') && document.getElementById('broadcastCheck').checked ? 1 : 0;
+  if (!receiver || !subject || !body) { alert('Please fill in all fields.'); return; }
+  try {
+    const res  = await fetch('messages.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'send', sender: currentUser.username, receiver, subject, body, is_broadcast }) });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById('msgSubject').value = '';
+      document.getElementById('msgBody').value    = '';
+      document.getElementById('msgTo').value      = '';
+      if (document.getElementById('broadcastCheck')) { document.getElementById('broadcastCheck').checked = false; document.getElementById('msgTo').disabled = false; }
+      const s = document.getElementById('sendSuccess');
+      s.style.display = 'block';
+      setTimeout(() => { s.style.display = 'none'; loadInbox(); }, 2000);
+    }
+  } catch(e) { alert('Error sending message.'); }
+}
+
+function closeMsgDetail() {
+  document.getElementById('msgSplitPanel').classList.remove('detail-open');
+}
+
+function openMessage(msg) {
+  const view = document.getElementById('msgView');
+  document.getElementById('msgSplitPanel').classList.add('detail-open');
+  view.style.alignItems = 'flex-start'; view.style.justifyContent = 'flex-start';
+  view.innerHTML = `<button class="btn-back-inbox" onclick="closeMsgDetail()">Inbox</button>` + `
+    <div style="width:100%;">
+      <div style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #eee;">
+        <h2 style="font-size:20px;font-weight:700;color:#1a3a6b;margin-bottom:8px;">${msg.subject}</h2>
+        <div style="font-size:13px;color:#888;">From: <strong style="color:#222;">${msg.sender}</strong> &nbsp;|&nbsp; ${msg.created_at}${msg.is_broadcast==1?'&nbsp;|&nbsp;<span style="color:#e65100;font-weight:600;">📢 Broadcast</span>':''}</div>
+      </div>
+      <div style="font-size:14px;color:#333;line-height:1.8;margin-bottom:28px;">${msg.body}</div>
+      <div style="border-top:1px solid #eee;padding-top:20px;">
+        <p style="font-size:13px;font-weight:600;color:#1a3a6b;margin-bottom:12px;">↩️ Reply to ${msg.sender}</p>
+        <input type="hidden" id="modalReplyTo" value="${msg.sender}" />
+        <input type="text" id="modalReplySubject" value="Re: ${msg.subject}" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid #e0e0e0;font-size:13px;margin-bottom:10px;outline:none;" />
+        <textarea id="modalReplyBody" placeholder="Write your reply..." style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid #e0e0e0;font-size:13px;height:90px;resize:vertical;outline:none;font-family:inherit;margin-bottom:10px;"></textarea>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button onclick="sendReply()" style="padding:9px 24px;background:#1a3a6b;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;">Send Reply</button>
+          <button onclick="deleteMessage(${msg.id})" style="padding:9px 16px;background:#fce4ec;color:#c62828;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">🗑️ Delete</button>
+        </div>
+        <p id="replySuccess" style="color:#2d6a4f;font-size:13px;margin-top:8px;display:none;">✅ Reply sent!</p>
+      </div>
+    </div>`;
+}
+
+async function deleteMessage(id) {
+  if (!confirm('Delete this message?')) return;
+  try {
+    const res  = await fetch('messages.php', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ action:'delete', id, username: currentUser.username }) });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById('msgSplitPanel').classList.remove('detail-open');
+      document.getElementById('msgView').innerHTML = '<button class="btn-back-inbox" onclick="closeMsgDetail()">Inbox</button><div class="msg-detail-placeholder" style="text-align:center;color:#aaa;padding:40px 20px;"><div style="font-size:40px;margin-bottom:12px;">✉️</div><p style="font-size:14px;">Select a message to read it</p></div>';
+      loadInbox();
+    } else { alert('Could not delete: ' + (data.error || 'Permission denied.')); }
+  } catch(e) { alert('Server error.'); }
+}
+
+async function sendReply() {
+  const receiver  = document.getElementById('modalReplyTo').value;
+  const subject   = document.getElementById('modalReplySubject').value.trim();
+  const body      = document.getElementById('modalReplyBody').value.trim();
+  const successEl = document.getElementById('replySuccess');
+  if (!body)     { alert('Please write a reply.'); return; }
+  if (!receiver) { alert('Cannot determine recipient.'); return; }
+  try {
+    const res  = await fetch('messages.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'send', sender: currentUser.username, receiver, subject, body, is_broadcast: 0 }) });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById('modalReplyBody').value = '';
+      successEl.style.display = 'block';
+      setTimeout(() => { successEl.style.display = 'none'; loadInbox(); }, 2000);
+    } else { alert('Failed to send reply.'); }
+  } catch(e) { alert('Error sending reply: ' + e.message); }
+}
+
+function logout() {
+  localStorage.removeItem('fseiUser'); currentUser = null;
+  document.getElementById('loginWrap').style.display  = 'flex';
+  document.getElementById('dashWrap').style.display   = 'none';
+  document.getElementById('navUser').style.display    = 'none';
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+  document.getElementById('role').value     = '';
+  document.getElementById('msgCount').textContent = '';
+  switchTab('services');
+}
+
+document.addEventListener('keypress', function(e) {
+  if (e.key === 'Enter' && document.getElementById('loginWrap').style.display !== 'none') doLogin();
+});
+</script>
+
+<script>
+// mark active link in drawer
+(function(){
+  var path = window.location.pathname.split('/').pop() || 'index.html';
+  var links = document.querySelectorAll('.nav-drawer a');
+  links.forEach(function(a){ if(a.getAttribute('href') === path) a.classList.add('active'); });
+  // show user in drawer
+  var saved = localStorage.getItem('fseiUser');
+  if(saved){
+    var u = JSON.parse(saved);
+    var du = document.getElementById('drawerUser');
+    if(du){ du.style.display='flex'; }
+    var dn = document.getElementById('drawerName');
+    var db = document.getElementById('drawerBadge');
+    if(dn) dn.textContent = u.fullName;
+    if(db) db.textContent = u.role;
+  }
+})();
+</script>
+</body>
+</html>

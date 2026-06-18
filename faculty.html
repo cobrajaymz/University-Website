@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FSEI — Faculty</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.dept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.dept-card { background: white; border-radius: 10px; padding: 24px; border: 1px solid #e8ecf0; border-left: 4px solid #1a3a6b; }
+.dept-card h3 { font-size: 15px; font-weight: 600; color: #1a3a6b; margin-bottom: 6px; }
+.dept-card p { font-size: 13px; color: #666; line-height: 1.5; }
+.dept-card .meta { font-size: 12px; color: #999; margin-top: 10px; }
+.prof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.prof-card { background: white; border-radius: 10px; padding: 22px; text-align: center; border: 1px solid #e8ecf0; }
+.prof-avatar { width: 60px; height: 60px; border-radius: 50%; background: #e6f1fb; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 26px; }
+.prof-card h3 { font-size: 14px; font-weight: 600; color: #222; margin-bottom: 4px; }
+.prof-card p { font-size: 12px; color: #888; }
+.prof-card .field { font-size: 11px; color: #1a3a6b; font-weight: 600; margin-top: 6px; }
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="index.html">
+    <div class="nav-brand-text">
+      <h1>Abdelhamid Ibn Badis University — FSEI</h1>
+      <p>Faculty of Exact Sciences and Informatics | Mostaganem, Algeria</p>
+    </div>
+  </a>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="faculty.html" class="active">Faculty</a>
+      <a href="students.html">Students</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="research.html">Research</a>
+      <a href="contact.html">Contact</a>
+      <a href="portal.html">Portal</a>
+    </div>
+    <div class="nav-user" id="navUser" style="display:none;align-items:center;gap:8px;margin-left:12px;padding-left:12px;border-left:1px solid rgba(255,255,255,0.2);">
+      <span id="navUserName" style="color:white;font-size:13px;font-weight:500;"></span>
+      <span id="navUserBadge" style="background:rgba(255,255,255,0.2);color:white;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-left:2px;"></span>
+      <button onclick="navLogout()" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;white-space:nowrap;">Logout</button>
+    </div>
+  </div>
+</nav>
+<script>
+(function() {
+  var saved = localStorage.getItem("fseiUser");
+  if (saved) {
+    var user = JSON.parse(saved);
+    var el = document.getElementById("navUser");
+    if (el) {
+      el.style.display = "flex";
+      document.getElementById("navUserName").textContent = user.fullName;
+      document.getElementById("navUserBadge").textContent = user.role;
+    }
+  }
+})();
+function navLogout() { localStorage.removeItem("fseiUser"); window.location.href = "portal.html"; }
+</script>
+
+<div class="page-header"><h1>Faculty of Exact Sciences and Informatics</h1><p>Departments, academic staff and teaching programs</p></div>
+
+<div class="container">
+  <section>
+    <h2 class="section-title">Our Departments</h2>
+    <p class="section-subtitle">FSEI is organized into four main departments</p>
+    <div class="dept-grid">
+      <div class="dept-card"><h3>Computer Science</h3><p>Covers algorithms, software engineering, networks, artificial intelligence and information systems.</p><div class="meta">👨‍🏫 42 professors &nbsp;|&nbsp; 🎓 1,800 students</div></div>
+      <div class="dept-card"><h3>Mathematics</h3><p>Pure and applied mathematics including algebra, analysis, probability and statistics.</p><div class="meta">👨‍🏫 38 professors &nbsp;|&nbsp; 🎓 1,200 students</div></div>
+      <div class="dept-card"><h3>Physics</h3><p>Classical and modern physics, optics, electromagnetism and quantum mechanics.</p><div class="meta">👨‍🏫 34 professors &nbsp;|&nbsp; 🎓 900 students</div></div>
+      <div class="dept-card"><h3>Chemistry</h3><p>Organic, inorganic and physical chemistry with laboratory practical sessions.</p><div class="meta">👨‍🏫 28 professors &nbsp;|&nbsp; 🎓 750 students</div></div>
+    </div>
+  </section>
+  <section>
+    <h2 class="section-title">Academic Staff</h2>
+    <p class="section-subtitle">A selection of our teaching and research staff</p>
+    <div class="prof-grid">
+      <div class="prof-card"><div class="prof-avatar">👨‍🏫</div><h3>Prof. Benali M.</h3><p>Department Head</p><div class="field">Computer Science</div></div>
+      <div class="prof-card"><div class="prof-avatar">👩‍🏫</div><h3>Dr. Khelifi S.</h3><p>Senior Lecturer</p><div class="field">Mathematics</div></div>
+      <div class="prof-card"><div class="prof-avatar">👨‍🏫</div><h3>Laardj Adnane</h3><p>Professor</p><div class="field">Networks & Security</div></div>
+      <div class="prof-card"><div class="prof-avatar">👩‍🏫</div><h3>Dr. Rahmani N.</h3><p>Lecturer</p><div class="field">Artificial Intelligence</div></div>
+      <div class="prof-card"><div class="prof-avatar">👨‍🏫</div><h3>Prof. Zerrouki H.</h3><p>Professor</p><div class="field">Physics</div></div>
+      <div class="prof-card"><div class="prof-avatar">👩‍🏫</div><h3>Dr. Messaoudi L.</h3><p>Lecturer</p><div class="field">Chemistry</div></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <h3>Abdelhamid Ibn Badis University — Mostaganem</h3>
+  <p>Faculty of Exact Sciences and Informatics (FSEI)<br>Mostaganem 27000, Algeria</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a><a href="faculty.html">Faculty</a>
+    <a href="students.html">Students</a><a href="research.html">Research</a>
+    <a href="contact.html">Contact</a><a href="portal.html">Portal</a>
+  </div>
+  <div class="footer-bottom">© 2026 University of Mostaganem — Private Cloud Infrastructure — FSEI Project</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FSEI — Timetables</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.page-hero { background: linear-gradient(135deg, #1a3a6b 0%, #2d6a4f 100%); color: white; padding: 50px 40px; text-align: center; }
+.page-hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+.page-hero p  { font-size: 15px; opacity: 0.8; }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.search-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.search-bar input, .search-bar select { padding: 9px 14px; border-radius: 8px; border: 1px solid #e0e0e0; font-size: 13px; outline: none; color: #222; }
+.search-bar input { width: 200px; }
+.btn-add { background: #1a3a6b; color: white; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; white-space: nowrap; }
+
+/* timetable cards */
+.tt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.tt-card { background: white; border-radius: 10px; border: 1px solid #e8ecf0; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+.tt-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.09); }
+.tt-card-header { background: linear-gradient(135deg, #1a3a6b, #2d6a4f); padding: 18px 20px; }
+.tt-card-header h3 { color: white; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.tt-card-header .sem-tag { display: inline-block; background: rgba(255,255,255,0.2); color: white; font-size: 11px; padding: 3px 10px; border-radius: 20px; }
+.tt-card-body { padding: 16px 20px; }
+.tt-meta { font-size: 12px; color: #aaa; margin-bottom: 14px; display: flex; justify-content: space-between; }
+.tt-actions { display: flex; gap: 8px; }
+.btn-download { flex: 1; padding: 9px; background: #e8f5e9; color: #2d6a4f; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; display: block; }
+.btn-download:hover { background: #c8e6c9; }
+.btn-delete { padding: 9px 13px; background: #fce4ec; color: #c62828; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+/* modal */
+.modal-bg { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.45); z-index: 999; align-items: center; justify-content: center; }
+.modal-bg.open { display: flex; }
+.modal-box { background: white; border-radius: 12px; padding: 32px; width: 90%; max-width: 460px; }
+.modal-box h2 { font-size: 18px; font-weight: 700; color: #1a3a6b; margin-bottom: 20px; }
+.modal-box .fg { margin-bottom: 14px; }
+.modal-box label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; font-weight: 500; }
+.modal-box input, .modal-box select { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #e0e0e0; font-size: 13px; color: #222; outline: none; font-family: inherit; }
+.modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+.btn-submit { flex: 1; padding: 10px; background: #1a3a6b; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn-cancel { padding: 10px 20px; background: #f5f6fa; color: #555; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; cursor: pointer; }
+.upload-success { color: #2d6a4f; font-size: 13px; text-align: center; margin-top: 10px; display: none; }
+.upload-progress { font-size: 13px; color: #1a3a6b; text-align: center; margin-top: 10px; display: none; }
+
+.access-denied { background: #fff3e0; border: 1px solid #ffcc80; border-radius: 10px; padding: 20px; text-align: center; color: #e65100; font-size: 14px; }
+.empty-state { text-align: center; padding: 60px 20px; color: #aaa; }
+.empty-state div { font-size: 48px; margin-bottom: 14px; }
+
+@media (max-width: 768px) {
+  .page-hero { padding: 36px 20px; }
+  .page-hero h1 { font-size: 24px; }
+  .tt-grid { grid-template-columns: 1fr; }
+  .search-bar input { width: 140px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">
+    <div class="nav-brand-text">
+      <h1>Abdelhamid Ibn Badis University — FSEI</h1>
+      <p>Faculty of Exact Sciences and Informatics | Mostaganem, Algeria</p>
+    </div>
+  </a>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="faculty.html">Faculty</a>
+      <a href="students.html">Students</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="grades.html">Grades</a>
+      <a href="timetable.html" class="active">Timetable</a>
+      <a href="research.html">Research</a>
+      <a href="contact.html">Contact</a>
+      <a href="portal.html">Portal</a>
+    </div>
+    <div class="nav-user" id="navUser" style="display:none;align-items:center;gap:8px;margin-left:12px;padding-left:12px;border-left:1px solid rgba(255,255,255,0.2);">
+      <span id="navUserName" style="color:white;font-size:13px;font-weight:500;"></span>
+      <span id="navUserBadge" style="background:rgba(255,255,255,0.2);color:white;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-left:2px;"></span>
+      <button onclick="navLogout()" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;white-space:nowrap;">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <h1>🗓️ Timetables</h1>
+  <p id="heroSub">View the official class schedules published by the department</p>
+</div>
+
+<div class="container">
+  <section>
+
+    <div class="access-denied" id="accessDenied" style="display:none;">
+      🔒 You need to be logged in to view timetables.
+      <a href="portal.html" style="color:#e65100;font-weight:600;">Login here</a>
+    </div>
+
+    <div id="mainContent" style="display:none;">
+      <div class="toolbar">
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="Search timetable…" oninput="filterTimetables()" />
+          <select id="semFilter" onchange="filterTimetables()">
+            <option value="">All semesters</option>
+            <option value="S1 2025/2026">S1 2025/2026</option>
+            <option value="S2 2025/2026">S2 2025/2026</option>
+            <option value="S1 2024/2025">S1 2024/2025</option>
+            <option value="S2 2024/2025">S2 2024/2025</option>
+          </select>
+        </div>
+        <button class="btn-add" id="uploadBtn" style="display:none;" onclick="openModal()">+ Upload Timetable</button>
+      </div>
+
+      <div class="tt-grid" id="ttGrid">
+        <div class="empty-state" style="grid-column:1/-1;"><div>⏳</div><p>Loading timetables…</p></div>
+      </div>
+    </div>
+
+  </section>
+</div>
+
+<!-- UPLOAD MODAL (Department only) -->
+<div class="modal-bg" id="uploadModal">
+  <div class="modal-box">
+    <h2>📤 Upload Timetable</h2>
+    <div class="fg">
+      <label>Title *</label>
+      <input type="text" id="ttTitle" placeholder="e.g. Computer Science — S2 Schedule" />
+    </div>
+    <div class="fg">
+      <label>Semester *</label>
+      <select id="ttSemester">
+        <option value="">Select semester…</option>
+        <option value="S1 2025/2026">S1 2025/2026</option>
+        <option value="S2 2025/2026">S2 2025/2026</option>
+        <option value="S1 2024/2025">S1 2024/2025</option>
+        <option value="S2 2024/2025">S2 2024/2025</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>File (PDF, image, Excel, Word — max 10MB) *</label>
+      <input type="file" id="ttFile" accept=".pdf,.png,.jpg,.jpeg,.xlsx,.xls,.doc,.docx" />
+    </div>
+    <p class="upload-progress" id="uploadProgress">⏳ Uploading, please wait…</p>
+    <p class="upload-success"  id="uploadSuccess">✅ Timetable uploaded successfully!</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" id="submitBtn" onclick="uploadTimetable()">Upload</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <h3>Abdelhamid Ibn Badis University — Mostaganem</h3>
+  <p>Faculty of Exact Sciences and Informatics (FSEI)<br>Mostaganem 27000, Algeria</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a><a href="faculty.html">Faculty</a>
+    <a href="students.html">Students</a><a href="lessons.html">Lessons</a>
+    <a href="grades.html">Grades</a><a href="timetable.html">Timetable</a>
+    <a href="research.html">Research</a><a href="contact.html">Contact</a>
+    <a href="portal.html">Portal</a>
+  </div>
+  <div class="footer-bottom">© 2026 University of Mostaganem — Private Cloud Infrastructure — FSEI Project</div>
+</footer>
+
+<script>
+let currentUser    = null;
+let allTimetables  = [];
+
+/* ── BOOT ─────────────────────────────────────────── */
+window.addEventListener('load', function () {
+  const saved = localStorage.getItem('fseiUser');
+  if (!saved) { document.getElementById('accessDenied').style.display = 'block'; return; }
+
+  currentUser = JSON.parse(saved);
+  document.getElementById('navUser').style.display     = 'flex';
+  document.getElementById('navUserName').textContent   = currentUser.fullName;
+  document.getElementById('navUserBadge').textContent  = currentUser.role;
+  document.getElementById('mainContent').style.display = 'block';
+
+  if (currentUser.role === 'Department') {
+    document.getElementById('uploadBtn').style.display = 'block';
+    document.getElementById('heroSub').textContent     = 'Upload and manage official class schedules';
+  }
+
+  loadTimetables();
+});
+
+function navLogout() { localStorage.removeItem('fseiUser'); window.location.href = 'portal.html'; }
+
+/* ── LOAD ─────────────────────────────────────────── */
+async function loadTimetables() {
+  try {
+    const res  = await fetch('timetable.php', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({action:'list'}) });
+    const data = await res.json();
+    allTimetables = data.timetables || [];
+    renderGrid(allTimetables);
+  } catch(e) {
+    document.getElementById('ttGrid').innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div>⚠️</div><p>Could not load timetables.</p></div>';
+  }
+}
+
+/* ── RENDER ───────────────────────────────────────── */
+function fileIcon(name) {
+  const ext = (name || '').split('.').pop().toLowerCase();
+  if (ext === 'pdf')  return '📄';
+  if (['png','jpg','jpeg'].includes(ext)) return '🖼️';
+  if (['xlsx','xls'].includes(ext))       return '📊';
+  if (['doc','docx'].includes(ext))       return '📝';
+  return '📎';
+}
+
+function renderGrid(list) {
+  const grid = document.getElementById('ttGrid');
+  if (!list || list.length === 0) {
+    const hint = currentUser.role === 'Department'
+      ? '<p style="margin-top:8px;">Click <strong>+ Upload Timetable</strong> to add one.</p>' : '';
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div>📭</div><p>No timetables uploaded yet.</p>${hint}</div>`;
+    return;
+  }
+  const isDept = currentUser.role === 'Department';
+  grid.innerHTML = list.map(t => `
+    <div class="tt-card">
+      <div class="tt-card-header">
+        <h3>${fileIcon(t.file_name)} ${escHtml(t.title)}</h3>
+        <span class="sem-tag">${escHtml(t.semester)}</span>
+      </div>
+      <div class="tt-card-body">
+        <div class="tt-meta">
+          <span>📅 ${(t.created_at||'').split(' ')[0]}</span>
+          <span>⬆️ ${escHtml(t.uploaded_by)}</span>
+        </div>
+        <div class="tt-actions">
+          <a class="btn-download" href="uploads/${escHtml(t.file_name)}" target="_blank" download>⬇️ Download</a>
+          ${isDept ? `<button class="btn-delete" onclick="deleteTimetable(${t.id})">🗑️</button>` : ''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* ── FILTER ───────────────────────────────────────── */
+function filterTimetables() {
+  const q   = document.getElementById('searchInput').value.toLowerCase();
+  const sem = document.getElementById('semFilter').value;
+  const f   = allTimetables.filter(t =>
+    (!q   || t.title.toLowerCase().includes(q)) &&
+    (!sem || t.semester === sem));
+  renderGrid(f);
+}
+
+/* ── MODAL ────────────────────────────────────────── */
+function openModal()  { document.getElementById('uploadModal').classList.add('open'); }
+function closeModal() {
+  document.getElementById('uploadModal').classList.remove('open');
+  document.getElementById('uploadProgress').style.display = 'none';
+  document.getElementById('uploadSuccess').style.display  = 'none';
+  document.getElementById('submitBtn').disabled = false;
+  document.getElementById('ttTitle').value    = '';
+  document.getElementById('ttSemester').value = '';
+  document.getElementById('ttFile').value     = '';
+}
+
+/* ── UPLOAD ───────────────────────────────────────── */
+async function uploadTimetable() {
+  const title    = document.getElementById('ttTitle').value.trim();
+  const semester = document.getElementById('ttSemester').value;
+  const fileEl   = document.getElementById('ttFile');
+
+  if (!title || !semester)          { alert('Please fill in the title and semester.'); return; }
+  if (fileEl.files.length === 0)    { alert('Please select a file to upload.'); return; }
+
+  const file = fileEl.files[0];
+  if (file.size > 10 * 1024 * 1024) { alert('File too large. Maximum size is 10MB.'); return; }
+
+  document.getElementById('uploadProgress').style.display = 'block';
+  document.getElementById('uploadSuccess').style.display  = 'none';
+  document.getElementById('submitBtn').disabled = true;
+
+  const file_data = await toBase64(file);
+
+  try {
+    const res  = await fetch('timetable.php', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        action: 'upload',
+        title,
+        semester,
+        uploaded_by: currentUser.username,
+        file_name:   file.name,
+        file_data
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById('uploadProgress').style.display = 'none';
+      document.getElementById('uploadSuccess').style.display  = 'block';
+      setTimeout(() => { closeModal(); loadTimetables(); }, 1400);
+    } else {
+      alert('Error: ' + (data.error || 'Upload failed.'));
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('uploadProgress').style.display = 'none';
+    }
+  } catch(e) {
+    alert('Server error during upload.');
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('uploadProgress').style.display = 'none';
+  }
+}
+
+/* ── DELETE ───────────────────────────────────────── */
+async function deleteTimetable(id) {
+  if (!confirm('Delete this timetable file?')) return;
+  try {
+    const res  = await fetch('timetable.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'delete', id}) });
+    const data = await res.json();
+    if (data.success) loadTimetables();
+    else alert('Could not delete.');
+  } catch(e) { alert('Server error.'); }
+}
+
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload  = () => resolve(r.result.split(',')[1]);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('uploadModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
